@@ -1,0 +1,12 @@
+{
+  "name": "saga-academico-server",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@upstash/redis": "^1.36.0",
+    "firebase-admin": "^13.6.0"
+  }
+}
