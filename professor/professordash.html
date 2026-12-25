@@ -631,11 +631,22 @@
         }
 
         // Inicialização quando o usuário estiver autenticado
-        auth.onAuthStateChanged((user) => {
-            currentUser = user;
-            if (user) {
+        auth.onAuthStateChanged(async (user) => {
+            if (!user) {
+                window.location.href = '../login.html';
+                return;
+            }
+            try {
+                const tokenInfo = await user.getIdTokenResult(true);
+                if (tokenInfo.claims.role !== 'teacher') {
+                    await auth.signOut();
+                    window.location.href = '../login.html';
+                    return;
+                }
+                currentUser = user;
                 loadProfessorDashboard();
-            } else {
+            } catch (error) {
+                await auth.signOut();
                 window.location.href = '../login.html';
             }
         });
