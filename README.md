@@ -123,18 +123,33 @@ Depois, acesse:
 
 ## 🔐 Variáveis de ambiente
 
-> ⚠️ No código atual, a configuração do Firebase e a chave da API do Gemini estão **embutidas diretamente nos arquivos HTML/JS**. Recomenda-se externalizá-las (variáveis de ambiente ou configuração segura) antes de publicar o projeto.
+### Configuração do back-end de IA (Vercel)
 
-Chaves de configuração utilizadas pela aplicação:
+As chaves do Gemini não ficam no HTML/JavaScript do navegador. As chamadas passam por `/api/ai`, que valida o token do Firebase, exige custom claim `role=student|teacher` e limita o número de chamadas por usuário com Upstash Redis.
 
-- `FIREBASE_API_KEY`
-- `FIREBASE_AUTH_DOMAIN`
-- `FIREBASE_DATABASE_URL`
-- `FIREBASE_PROJECT_ID`
-- `FIREBASE_STORAGE_BUCKET`
-- `FIREBASE_MESSAGING_SENDER_ID`
-- `FIREBASE_APP_ID`
-- `GEMINI_API_KEY`
+Configure no painel da Vercel (Preview primeiro): `FIREBASE_PROJECT_ID`, `FIREBASE_SERVICE_ACCOUNT_JSON`, `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-helium`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` e `SAGA_ALLOWED_ORIGINS`.
+
+Use `.env.example` apenas como modelo. Nunca publique a service account, a chave Gemini ou os tokens Redis. A chave Firebase Web é uma configuração pública de cliente; restrinja-a por domínios HTTP e APIs autorizadas no Google Cloud.
+
+### Perfis de acesso e Realtime Database
+
+O login agora usa custom claims do Firebase Authentication, não o texto do e-mail. Atribua perfis com a credencial privada de operador:
+
+```bash
+FIREBASE_SERVICE_ACCOUNT_JSON='[JSON DA SERVICE ACCOUNT]' node scripts/set-user-role.mjs aluno@exemplo.com student
+FIREBASE_SERVICE_ACCOUNT_JSON='[JSON DA SERVICE ACCOUNT]' node scripts/set-user-role.mjs professor@exemplo.com teacher
+```
+
+O arquivo `database.rules.json` restringe dados pessoais por UID, limita criação/edição de atividades e comunicados a professores proprietários e impede clientes comuns de apagar o chat. Antes de publicar, faça backup, teste no Firebase Emulator e depois aplique com `firebase deploy --only database --project saga-1d4e2`. As regras ativas do Console ainda precisam ser comparadas; não aplique sem testar os caminhos usados pela aplicação.
+
+### Verificações locais
+
+```bash
+npm install
+npm run check
+```
+
+As verificações estáticas não substituem testes no Firebase Emulator, chamadas autenticadas nem confirmação de deploy.
 
 ## 📄 Licença
 
