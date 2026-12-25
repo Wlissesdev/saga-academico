@@ -5,7 +5,10 @@
     "users": {
       "$uid": {
         ".read": "auth != null && (auth.uid == $uid || auth.token.role == 'teacher')",
-        ".write": "auth != null && auth.uid == $uid"
+        ".write": "auth != null && auth.uid == $uid",
+        "tipo": {
+          ".validate": "auth != null && ((auth.token.role == 'teacher' && newData.val() == 'professor') || (auth.token.role == 'student' && newData.val() == 'aluno'))"
+        }
       }
     },
     "atividades": {
