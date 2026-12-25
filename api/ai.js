@@ -158,7 +158,12 @@ export default async function handler(req, res) {
     const token = authHeader.match(/^Bearer\s+(.+)$/i)?.[1];
     if (!token) return json(res, 401, { error: "Authentication required" }, origin);
 
-    const decoded = await getFirebaseAuth().verifyIdToken(token, true);
+    let decoded;
+    try {
+      decoded = await getFirebaseAuth().verifyIdToken(token, true);
+    } catch {
+      return json(res, 401, { error: "Invalid or expired session" }, origin);
+    }
     if (!["student", "teacher"].includes(decoded.role)) {
       return json(res, 403, { error: "Account role is not provisioned" }, origin);
     }
