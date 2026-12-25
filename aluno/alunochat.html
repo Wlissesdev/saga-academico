@@ -389,11 +389,8 @@
     let username = 'Aluno';
     let onlineUsers = 0;
     
-    // API Gemini para moderação de conteúdo
-    const GEMINI_API_KEY = "AIzaSyDJjGdfyj-gKKMOoiCuwD9Lir-Diyvxp8I";
-    const GEMINI_API_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent`;
-    
-    // Lista de palavras proibidas
+    // A moderação é executada pelo endpoint autenticado /api/ai; nenhuma chave fica no navegador.
+// Lista de palavras proibidas
     const palavroesProibidos = [
       // Lista de palavrões em português
       'merda', 'porra', 'caralho', 'foda', 'puta', 'buceta', 'cu', 'viado', 'bicha', 'piranha',
@@ -812,57 +809,23 @@
 
     // Verificar conteúdo ofensivo com IA do Gemini
     async function checkOffensiveContent(text) {
-      const prompt = `Você é um moderador de chat educacional. Analise a seguinte mensagem e determine se ela contém:
-- Palavrões ou linguagem vulgar
-- Insultos ou ofensas
-- Conteúdo inapropriado para ambiente escolar
-- Discriminação, preconceito ou bullying
-- Assédio ou intimidação
-
-Mensagem: "${text}"
-
-Responda APENAS com "APROVADO" se a mensagem for apropriada, ou "BLOQUEADO" se for inapropriada. Não adicione nenhuma explicação ou texto adicional.`;
-
       try {
-        const response = await fetch(GEMINI_API_ENDPOINT, {
+        if (!currentUser) return containsPalavroesFallback(text);
+        const idToken = await currentUser.getIdToken();
+        const response = await fetch('/api/ai', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'x-goog-api-key': GEMINI_API_KEY
+            'Authorization': `Bearer ${idToken}`
           },
-          body: JSON.stringify({
-            contents: [{
-              parts: [{
-                text: prompt
-              }]
-            }],
-            generationConfig: {
-              temperature: 0.1,
-              maxOutputTokens: 10
-            }
-          })
+          body: JSON.stringify({ action: 'moderate', text })
         });
-
         const data = await response.json();
-
         if (!response.ok) {
-          console.error('Erro na API Gemini:', data);
-          // Se houver erro na API, usa verificação básica como fallback
+          console.warn('Serviço de moderação indisponível; usando filtro local.');
           return containsPalavroesFallback(text);
         }
-
-        if (!data.candidates || data.candidates.length === 0) {
-          console.warn('Resposta vazia do Gemini');
-          return containsPalavroesFallback(text);
-        }
-
-        const resultado = data.candidates[0].content.parts[0].text.trim().toUpperCase();
-        
-        console.log('🤖 IA Gemini - Resultado da moderação:', resultado);
-        
-        // Se contém "BLOQUEADO" ou similar, retorna true (é ofensivo)
-        return resultado.includes('BLOQUEADO');
-
+        return data.blocked === true;
       } catch (error) {
         console.error('Erro ao verificar conteúdo:', error);
         // Em caso de erro, usa verificação básica como fallback
