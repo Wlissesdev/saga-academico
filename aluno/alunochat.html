@@ -682,12 +682,8 @@
       // Filtrar mensagem antes de exibir
       const filteredText = filterMessage(message.text || '');
 
-      // Verificar se é HTML ou texto simples
-      if (message.isHtml) {
-        contentElement.innerHTML = filteredText;
-      } else {
-        contentElement.textContent = filteredText;
-      }
+      // Mensagens remotas são sempre texto. Nunca interpretar HTML vindo do banco.
+      contentElement.textContent = filteredText;
       
       // Timestamp
       const timestampElement = document.createElement('div');
