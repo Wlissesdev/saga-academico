@@ -14,13 +14,13 @@
     "atividades": {
       ".read": "auth != null",
       "$activityId": {
-        ".write": "auth != null && auth.token.role == 'teacher' && ((!data.exists() && newData.child('professorId').val() == auth.uid) || (data.exists() && data.child('professorId').val() == auth.uid && newData.child('professorId').val() == auth.uid))"
+        ".write": "auth != null && auth.token.role == 'teacher' && ((!data.exists() && newData.child('professorId').val() == auth.uid) || (data.exists() && data.child('professorId').val() == auth.uid && (!newData.exists() || newData.child('professorId').val() == auth.uid)))"
       }
     },
     "comunicados": {
       ".read": "auth != null",
       "$communicationId": {
-        ".write": "auth != null && auth.token.role == 'teacher' && ((!data.exists() && newData.child('professorId').val() == auth.uid) || (data.exists() && data.child('professorId').val() == auth.uid && newData.child('professorId').val() == auth.uid))"
+        ".write": "auth != null && auth.token.role == 'teacher' && ((!data.exists() && newData.child('professorId').val() == auth.uid) || (data.exists() && data.child('professorId').val() == auth.uid && (!newData.exists() || newData.child('professorId').val() == auth.uid)))"
       }
     },
     "status": {
