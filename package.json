@@ -8,5 +8,8 @@
   "dependencies": {
     "@upstash/redis": "^1.36.0",
     "firebase-admin": "^13.6.0"
+  },
+  "scripts": {
+    "check": "node --check api/ai.js && node --check scripts/set-user-role.mjs && node scripts/check-security.mjs"
   }
 }
