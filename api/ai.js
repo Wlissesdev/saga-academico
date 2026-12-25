@@ -135,7 +135,12 @@ export default async function handler(req, res) {
   const origin = allowedOrigin(req);
   if (req.method === "OPTIONS") {
     if (!origin) return json(res, 403, { error: "Origin not allowed" });
-    return json(res, 204, {}, origin);
+    res.statusCode = 204;
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
+    res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+    return res.end();
   }
   if (req.method !== "POST") return json(res, 405, { error: "Method not allowed" }, origin);
   if (!origin) return json(res, 403, { error: "Origin not allowed" });
