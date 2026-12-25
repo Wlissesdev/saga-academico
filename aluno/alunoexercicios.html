@@ -483,10 +483,8 @@
     const modalCloseBtn = document.getElementById('modal-close-btn');
     const modalTitle = document.getElementById('modal-title');
 
-    const GEMINI_API_KEY = "AIzaSyDJjGdfyj-gKKMOoiCuwD9Lir-Diyvxp8I"; 
-    const API_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent`;
-    
-    let generatedQuestions = [];
+    // Geração de exercícios executada no endpoint autenticado /api/ai.
+let generatedQuestions = [];
 
     const openModal = () => {
         const header = document.querySelector('.saga-header');
@@ -578,13 +576,19 @@ REGRAS:
 - Retorne SOMENTE o JSON, sem \`\`\`json ou qualquer outro texto`;
 
         try {
-            const response = await fetch(API_ENDPOINT, {
+            const idToken = await auth.currentUser?.getIdToken();
+            if (!idToken) throw new Error('Sua sessão expirou. Entre novamente.');
+            const response = await fetch('/api/ai', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'x-goog-api-key': GEMINI_API_KEY
+                    'Authorization': `Bearer ${idToken}`
                 },
-                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                body: JSON.stringify({
+                    action: 'generate',
+                    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                    generationConfig: { temperature: 0.6, maxOutputTokens: 2048 }
+                })
             });
             
             const data = await response.json();
