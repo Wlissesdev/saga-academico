@@ -766,8 +766,9 @@
           sendButton.querySelector('span').textContent = 'Enviando...';
           
           await db.ref('chats/geral/messages').push({
+            uid: currentUser.uid,
             username: username,
-            text: text,
+            text: text.slice(0, 1000),
             timestamp: firebase.database.ServerValue.TIMESTAMP
           });
           
@@ -860,25 +861,7 @@
       return containsPalavroesFallback(text);
     }
 
-    // Inicializar banco de dados se necessário
-    function initializeDatabase() {
-      // Verificar se o nó de mensagens existe
-      db.ref('chats/geral/messages').once('value')
-        .then((snapshot) => {
-          if (!snapshot.exists()) {
-            // Criar mensagem inicial
-            db.ref('chats/geral/messages').push({
-              username: 'Sistema',
-              text: '💬 Bem-vindo ao chat do S.A.G.A.! Este é o início da conversa.',
-              isSystem: true,
-              timestamp: firebase.database.ServerValue.TIMESTAMP
-            });
-          }
-        });
-    }
-    
-    // Chamar inicialização do banco de dados
-    initializeDatabase();
+    // A mensagem de boas-vindas é exibida localmente; clientes não podem criar mensagens privilegiadas.
   </script>
 </body>
 </html>
