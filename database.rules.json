@@ -1,0 +1,77 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || auth.token.role == 'teacher')",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+    "atividades": {
+      ".read": "auth != null",
+      "$activityId": {
+        ".write": "auth != null && auth.token.role == 'teacher' && ((!data.exists() && newData.child('professorId').val() == auth.uid) || (data.exists() && data.child('professorId').val() == auth.uid && newData.child('professorId').val() == auth.uid))"
+      }
+    },
+    "comunicados": {
+      ".read": "auth != null",
+      "$communicationId": {
+        ".write": "auth != null && auth.token.role == 'teacher' && ((!data.exists() && newData.child('professorId').val() == auth.uid) || (data.exists() && data.child('professorId').val() == auth.uid && newData.child('professorId').val() == auth.uid))"
+      }
+    },
+    "status": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+    "chats": {
+      "geral": {
+        "messages": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.token.role == 'teacher'",
+          "$messageId": {
+            ".write": "auth != null && !data.exists() && newData.exists() && newData.child('uid').val() == auth.uid && newData.child('username').isString() && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 1000 && newData.child('timestamp').isNumber() && newData.numChildren() == 4"
+          }
+        }
+      }
+    },
+    "cronogramas": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+    "nexus_conversations": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+    "quiz_history": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+    "user_progress": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+    "generated_exercises": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+    "user_achievements": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    }
+  }
+}
