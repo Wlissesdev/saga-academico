@@ -491,7 +491,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
     import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js";
-    import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js";
+    import { getDatabase, ref, get, update } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js";
     
     const firebaseConfig = {
       apiKey: "AIzaSyDhHGoe7GDJhMOjYSTbgqC7DHE2Dc_RR0M",
@@ -561,34 +561,36 @@
       try {
         const userCredential = await signInWithEmailAndPassword(auth, email, pass);
         const user = userCredential.user;
-        const userEmail = user.email.toLowerCase();
+        const userEmail = (user.email || '').toLowerCase();
+        const tokenInfo = await user.getIdTokenResult(true);
+        const accountRole = tokenInfo.claims.role;
         let destination = '';
         let loginSuccess = false;
 
-        if (role === 'docente' && userEmail.includes('professor')) {
+        if (role === 'docente' && accountRole === 'teacher') {
             destination = 'professor/professordash.html';
             loginSuccess = true;
-        } else if (role === 'aluno' && !userEmail.includes('professor')) {
+        } else if (role === 'aluno' && accountRole === 'student') {
             destination = 'aluno/alunoinicio.html';
             loginSuccess = true;
         } else {
             await signOut(auth);
-            alert(role === 'docente' ? 'Acesso negado: Este email não é de um professor.' : 'Acesso negado: Professores devem entrar pelo módulo "Professor".');
+            alert('Perfil não provisionado ou incompatível. Solicite ao administrador a atribuição do perfil correto.');
         }
 
         if (loginSuccess) {
-            // Salva dados do usuário no Firebase
+            // Atualiza somente os campos do perfil; preserva notas, atividades e preferências.
             const userData = {
-              nome: userEmail.includes('professor') ? 'Prof. ' + userEmail.split('@')[0] : userEmail.split('@')[0],
+              nome: accountRole === 'teacher' ? 'Prof. ' + userEmail.split('@')[0] : userEmail.split('@')[0],
               email: userEmail,
-              tipo: userEmail.includes('professor') ? 'professor' : 'aluno',
-              turma: userEmail.includes('professor') ? null : '3º Ano - Ensino Médio',
-              disciplina: userEmail.includes('professor') ? 'Matemática' : null,
+              tipo: accountRole === 'teacher' ? 'professor' : 'aluno',
+              turma: accountRole === 'teacher' ? null : '3º Ano - Ensino Médio',
+              disciplina: accountRole === 'teacher' ? 'Matemática' : null,
               ultimoLogin: new Date().toISOString()
             };
-            
-            set(ref(database, `users/${user.uid}`), userData);
-            
+
+            await update(ref(database, `users/${user.uid}`), userData);
+
             // ATIVA A ANIMAÇÃO DE VINHETA
             const overlay = document.getElementById('transition-overlay');
             overlay.classList.add('active');
